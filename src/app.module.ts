@@ -15,6 +15,7 @@ import { CommonModule } from './common/common.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TasksModule } from './tasks/tasks.module';
 import { OpenaiModule } from './openai/openai.module';
+import { WebsiteApiModule } from './website-api/website-api.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { OpenaiModule } from './openai/openai.module';
     CommonModule,
     TasksModule,
     OpenaiModule,
+    WebsiteApiModule,
   ],
 })
 export class AppModule implements NestModule {

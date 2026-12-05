@@ -88,5 +88,11 @@ function New-BotEnvironmentContent {
         $lines += $mappings[$name] + '=' + $delimiter + $value + $delimiter
     }
 
+    $websiteOrigin = if ($null -eq $Values) { [Environment]::GetEnvironmentVariable('LSR_WEBSITE_ORIGIN') } else { $Values['LSR_WEBSITE_ORIGIN'] }
+    if (-not [string]::IsNullOrWhiteSpace([string] $websiteOrigin)) {
+        if ($websiteOrigin -notmatch '^https://[a-zA-Z0-9.-]+(:[0-9]+)?$') { throw 'LSR_WEBSITE_ORIGIN must be an HTTPS origin without a path.' }
+        $lines += "websiteOrigin='$websiteOrigin'"
+    }
+
     return ($lines -join "`n") + "`n"
 }

@@ -56,6 +56,7 @@ jobs:
           GIPHY__APIKEY: ${{ secrets.GIPHY__APIKEY }}
           SIMGRID__URL: ${{ secrets.SIMGRID__URL }}
           SIMGRID__TOKEN: ${{ secrets.SIMGRID__TOKEN }}
+          LSR_WEBSITE_ORIGIN: ${{ vars.LSR_WEBSITE_ORIGIN }}
           OPENGAMEPANEL__IP: ${{ secrets.OPENGAMEPANEL__IP }}
           OPENGAMEPANEL__API_TOKEN: ${{ secrets.OPENGAMEPANEL__API_TOKEN }}
           OPENGAMEPANEL__AUTHORIZATION_TOKEN: ${{ secrets.OPENGAMEPANEL__AUTHORIZATION_TOKEN }}

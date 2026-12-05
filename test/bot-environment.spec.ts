@@ -117,6 +117,13 @@ describe('bot environment serializer', { skip: powerShell ? false : 'PowerShell 
     assert.deepEqual(validateSync(config), []);
   });
 
+  it('includes the optional website origin without exposing it as a required secret', () => {
+    const origin = 'https://lsr.example.com';
+    const result = runHelper({ ...botSettings, LSR_WEBSITE_ORIGIN: origin });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(parse(result.content ?? '').websiteOrigin, origin);
+  });
+
   it('reports only missing setting names when configuration is partial', () => {
     const suppliedName = botSecretNames[0];
     const suppliedValue = 'must-not-appear-in-errors';
