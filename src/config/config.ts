@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsNumber, IsString, ValidateNested } from 'class-validator';
+import { IsNumber, IsOptional, IsString, IsUrl, ValidateNested } from 'class-validator';
 import { DatabaseConfig } from './database.config';
 import { DiscordConfig } from './discord.config';
 import { GiphyConfig } from './giphy.config';
@@ -15,6 +15,10 @@ export class RootConfig {
   @IsNumber()
   @Type(() => Number)
   readonly port: number;
+
+  @IsOptional()
+  @IsUrl({ require_tld: true, require_protocol: true })
+  readonly websiteOrigin?: string;
 
   @Type(() => DiscordConfig)
   @ValidateNested()
