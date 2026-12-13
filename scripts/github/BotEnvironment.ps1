@@ -94,5 +94,12 @@ function New-BotEnvironmentContent {
         $lines += "websiteOrigin='$websiteOrigin'"
     }
 
+    $trustedProxyIp = if ($null -eq $Values) { [Environment]::GetEnvironmentVariable('GRETA_TRUSTED_PROXY_IP') } else { $Values['GRETA_TRUSTED_PROXY_IP'] }
+    if (-not [string]::IsNullOrWhiteSpace([string] $trustedProxyIp)) {
+        $parsedIp = $null
+        if (-not [System.Net.IPAddress]::TryParse([string] $trustedProxyIp, [ref] $parsedIp)) { throw 'GRETA_TRUSTED_PROXY_IP must be one IP address.' }
+        $lines += "trustedProxyIp='$trustedProxyIp'"
+    }
+
     return ($lines -join "`n") + "`n"
 }

@@ -124,6 +124,18 @@ describe('bot environment serializer', { skip: powerShell ? false : 'PowerShell 
     assert.equal(parse(result.content ?? '').websiteOrigin, origin);
   });
 
+  it('includes only an explicitly configured trusted proxy IP', () => {
+    const result = runHelper({ ...botSettings, GRETA_TRUSTED_PROXY_IP: '192.0.2.10' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(parse(result.content ?? '').trustedProxyIp, '192.0.2.10');
+  });
+
+  it('rejects an invalid trusted proxy address', () => {
+    const result = runHelper({ ...botSettings, GRETA_TRUSTED_PROXY_IP: 'not-an-ip' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /GRETA_TRUSTED_PROXY_IP must be one IP address/);
+  });
+
   it('reports only missing setting names when configuration is partial', () => {
     const suppliedName = botSecretNames[0];
     const suppliedValue = 'must-not-appear-in-errors';
