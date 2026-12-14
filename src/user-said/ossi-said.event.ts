@@ -5,7 +5,6 @@ import sample from 'lodash.sample';
 import { GiphyService } from 'src/common/giphy.service';
 import { Likelihood } from 'src/guard/likelyhood.guard';
 import { MessageSendByUsername } from 'src/guard/message-send-by.guard';
-import { MessageContains } from 'src/guard/message-contains.guard';
 import { OpenaiService } from 'src/openai/openai.service';
 
 @Injectable()
@@ -13,8 +12,11 @@ export class OssiSaidEvent {
   constructor(private readonly giphy: GiphyService, private readonly chatgpt: OpenaiService) {}
 
   @On('messageCreate')
-  @UseGuards(new MessageContains('ossi'))
   async reactToOssiMention(message: Message): Promise<void> {
+    if (!message.mentions.users.some((user) => user.username === 'ojk41')) {
+      return;
+    }
+
     const ossiEmoji = message.guild?.emojis.cache.find((emoji) => emoji.name?.toLowerCase() === 'ossi');
     const reactions: Array<string | GuildEmoji> = ['❤️'];
 
