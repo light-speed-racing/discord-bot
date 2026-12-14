@@ -12,7 +12,7 @@ export class OssiSaidEvent {
   constructor(private readonly giphy: GiphyService, private readonly chatgpt: OpenaiService) {}
 
   @On('messageCreate')
-  @UseGuards(new MessageSendByUsername('ojk41'), new Likelihood(3))
+  @UseGuards(new MessageSendByUsername('ojk41'), new Likelihood(10))
   async onMessage(message: Message): Promise<string> {
     return sample([
       sample((await this.giphy.search('findland')).data).images.downsized.url,
@@ -23,6 +23,14 @@ export class OssiSaidEvent {
       await this.chatgpt.reply(message),
       await this.chatgpt.insult('Make a haiku about snow and how much it lights up in finland', message),
       await this.chatgpt.insult('Tell me a very short oneline story about how blonde Ossi is', message),
+      await this.chatgpt.insult(
+        'You have a crush on Ossi and will talk about him like a teenage girl in love.',
+        message,
+      ),
+      await this.chatgpt.insult(
+        'Make a poem about your feelings for Ossi. Ensure the poem includes one of the following: his good looks, his blonde hair, how funny he is, how handsome you think he is, or that he is the Finnish version of Fabio.',
+        message,
+      ),
     ]);
   }
 }
