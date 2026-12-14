@@ -48,7 +48,7 @@ export class OpenaiService {
 
   private messages: Array<ChatCompletionMessageParam> = [];
 
-  async reply(message: Message) {
+  async reply(message: Message, ...additionalPrompts: Array<ChatCompletionMessageParam>) {
     const { choices } = await this.openAiService.chat.completions.create({
       model: 'gpt-4o',
       messages: [
@@ -88,6 +88,7 @@ export class OpenaiService {
           He is your creator... 
           They are the ones in charge of you. He has the capability to turn you off`,
         },
+        ...additionalPrompts,
         {
           role: 'system',
           content: `You will be provided information about the driver and you will use it to ping them. Example: <@${message.author.id}>.`,

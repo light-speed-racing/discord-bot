@@ -3,6 +3,7 @@ import { ChristianMullerSaidEvent } from './christian-muller-said.event';
 import { UserSaidEvent } from './user-said.event';
 import { SpencerSaidEvent } from './spencer-said.event';
 import { OssiSaidEvent } from './ossi-said.event';
+import { OssiReactionEvent } from './ossi-reaction.event';
 import { EeekSaidEvent } from './eeek-said.event';
 import { AyrtonSaidEvent } from './ayrton-said.event';
 import { PatreonSaysAnythingEvent } from './patreon-says-anything.event';
@@ -23,6 +24,7 @@ import { DiscordModule } from '@discord-nestjs/core';
     ChristianMullerSaidEvent,
     SpencerSaidEvent,
     OssiSaidEvent,
+    OssiReactionEvent,
     AyrtonSaidEvent,
     PatreonSaysAnythingEvent,
     TonySaidEvent,

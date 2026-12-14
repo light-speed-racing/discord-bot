@@ -1,6 +1,6 @@
 import { On } from '@discord-nestjs/core';
 import { Injectable, UseGuards } from '@nestjs/common';
-import { GuildEmoji, Message } from 'discord.js';
+import { Message } from 'discord.js';
 import sample from 'lodash.sample';
 import { GiphyService } from 'src/common/giphy.service';
 import { Likelihood } from 'src/guard/likelyhood.guard';
@@ -10,26 +10,6 @@ import { OpenaiService } from 'src/openai/openai.service';
 @Injectable()
 export class OssiSaidEvent {
   constructor(private readonly giphy: GiphyService, private readonly chatgpt: OpenaiService) {}
-
-  @On('messageCreate')
-  async reactToOssiMention(message: Message): Promise<void> {
-    if (!message.mentions.users.some((user) => user.username === 'ojk41')) {
-      return;
-    }
-
-    const ossiEmoji = message.guild?.emojis.cache.find((emoji) => emoji.name?.toLowerCase() === 'ossi');
-    const reactions: Array<string | GuildEmoji> = ['❤️'];
-
-    if (ossiEmoji) {
-      reactions.push(ossiEmoji);
-    }
-
-    const reaction = sample(reactions);
-
-    if (reaction) {
-      await message.react(reaction);
-    }
-  }
 
   @On('messageCreate')
   @UseGuards(new MessageSendByUsername('ojk41'), new Likelihood(10))
@@ -43,14 +23,19 @@ export class OssiSaidEvent {
       await this.chatgpt.reply(message),
       await this.chatgpt.insult('Make a haiku about snow and how much it lights up in finland', message),
       await this.chatgpt.insult('Tell me a very short oneline story about how blonde Ossi is', message),
-      await this.chatgpt.insult(
-        'You have a crush on Ossi and will talk about him like a teenage girl in love.',
-        message,
-      ),
-      await this.chatgpt.insult(
-        'Make a poem about your feelings for Ossi. Ensure the poem includes one of the following: his good looks, his blonde hair, how funny he is, how handsome you think he is, or that he is the Finnish version of Fabio.',
-        message,
-      ),
+      await this.chatgpt.reply(message, {
+        role: 'system',
+        content: 'You have a crush on Ossi and will talk about him like a teenage girl in love.',
+      }),
+      await this.chatgpt.reply(message, {
+        role: 'system',
+        content:
+          'Make a poem about your feelings for Ossi. Ensure the poem includes one of the following: his good looks, his blonde hair, how funny he is, how handsome you think he is, or that he is the Finnish version of Fabio.',
+      }),
+      await this.chatgpt.reply(message, {
+        role: 'system',
+        content: 'Tell Ossi that he is the Finnish version of Fabio and that you love him for it.',
+      }),
     ]);
   }
 }
