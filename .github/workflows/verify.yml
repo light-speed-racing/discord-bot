@@ -41,7 +41,7 @@ jobs:
           }
 
       - name: Typecheck
-        run: npx tsc --noEmit --incremental false
+        run: npm run typecheck
 
       - name: Test
         shell: powershell
