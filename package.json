@@ -11,6 +11,7 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main.js",
+    "typecheck": "tsc --noEmit --incremental false",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "node --require ts-node/register --require tsconfig-paths/register --test --test-concurrency=2 \"test/*.spec.ts\"",
     "env:pull": "yarn dotenv-vault pull",
