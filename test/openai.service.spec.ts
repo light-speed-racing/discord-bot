@@ -100,6 +100,19 @@ describe('OpenaiService', () => {
       assert.match(String(developerMessage?.content), /<@TestDriver>/);
     });
 
+    it('adds optional prompts to only the current reply request', async () => {
+      const prompt: ChatCompletionMessageParam = {
+        role: 'system',
+        content: 'Write a romantic poem.',
+      };
+
+      await service.reply(message(), prompt);
+      assert.ok(requests[0].messages.includes(prompt));
+
+      await service.reply(message());
+      assert.equal(requests[1].messages.includes(prompt), false);
+    });
+
     it('returns null when the completion has no content', async () => {
       responseContent = null;
       assert.equal(await service.reply(message()), null);
