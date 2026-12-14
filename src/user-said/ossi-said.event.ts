@@ -1,15 +1,33 @@
 import { On } from '@discord-nestjs/core';
 import { Injectable, UseGuards } from '@nestjs/common';
-import { Message } from 'discord.js';
+import { GuildEmoji, Message } from 'discord.js';
 import sample from 'lodash.sample';
 import { GiphyService } from 'src/common/giphy.service';
 import { Likelihood } from 'src/guard/likelyhood.guard';
 import { MessageSendByUsername } from 'src/guard/message-send-by.guard';
+import { MessageContains } from 'src/guard/message-contains.guard';
 import { OpenaiService } from 'src/openai/openai.service';
 
 @Injectable()
 export class OssiSaidEvent {
   constructor(private readonly giphy: GiphyService, private readonly chatgpt: OpenaiService) {}
+
+  @On('messageCreate')
+  @UseGuards(new MessageContains('ossi'))
+  async reactToOssiMention(message: Message): Promise<void> {
+    const ossiEmoji = message.guild?.emojis.cache.find((emoji) => emoji.name?.toLowerCase() === 'ossi');
+    const reactions: Array<string | GuildEmoji> = ['❤️'];
+
+    if (ossiEmoji) {
+      reactions.push(ossiEmoji);
+    }
+
+    const reaction = sample(reactions);
+
+    if (reaction) {
+      await message.react(reaction);
+    }
+  }
 
   @On('messageCreate')
   @UseGuards(new MessageSendByUsername('ojk41'), new Likelihood(10))
