@@ -88,5 +88,18 @@ function New-BotEnvironmentContent {
         $lines += $mappings[$name] + '=' + $delimiter + $value + $delimiter
     }
 
+    $websiteOrigin = if ($null -eq $Values) { [Environment]::GetEnvironmentVariable('LSR_WEBSITE_ORIGIN') } else { $Values['LSR_WEBSITE_ORIGIN'] }
+    if (-not [string]::IsNullOrWhiteSpace([string] $websiteOrigin)) {
+        if ($websiteOrigin -notmatch '^https://[a-zA-Z0-9.-]+(:[0-9]+)?$') { throw 'LSR_WEBSITE_ORIGIN must be an HTTPS origin without a path.' }
+        $lines += "websiteOrigin='$websiteOrigin'"
+    }
+
+    $trustedProxyIp = if ($null -eq $Values) { [Environment]::GetEnvironmentVariable('GRETA_TRUSTED_PROXY_IP') } else { $Values['GRETA_TRUSTED_PROXY_IP'] }
+    if (-not [string]::IsNullOrWhiteSpace([string] $trustedProxyIp)) {
+        $parsedIp = $null
+        if (-not [System.Net.IPAddress]::TryParse([string] $trustedProxyIp, [ref] $parsedIp)) { throw 'GRETA_TRUSTED_PROXY_IP must be one IP address.' }
+        $lines += "trustedProxyIp='$trustedProxyIp'"
+    }
+
     return ($lines -join "`n") + "`n"
 }

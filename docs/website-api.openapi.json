@@ -1,0 +1,114 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Greta public SimGrid API",
+    "version": "1.0.0",
+    "description": "Read-only LSR race data served from Greta's last complete GridOS snapshot."
+  },
+  "paths": {
+    "/api/v1/simgrid/championships": {
+      "get": {
+        "summary": "List championships",
+        "responses": {
+          "200": { "description": "Championships", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Championship" } } } } },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/simgrid/championships/{id}": {
+      "get": {
+        "summary": "Get a championship",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Championship", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Championship" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/simgrid/events": {
+      "get": {
+        "summary": "List races across championships",
+        "responses": {
+          "200": { "description": "Races", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Race" } } } } },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/simgrid/events/{id}": {
+      "get": {
+        "summary": "Get a race",
+        "parameters": [{ "$ref": "#/components/parameters/Id" }],
+        "responses": {
+          "200": { "description": "Race", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Race" } } } },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    },
+    "/api/v1/simgrid/calendar": {
+      "get": {
+        "summary": "List future unfinished races",
+        "responses": {
+          "200": { "description": "Upcoming races", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Race" } } } } },
+          "429": { "$ref": "#/components/responses/RateLimited" },
+          "503": { "$ref": "#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "Id": { "name": "id", "in": "path", "required": true, "description": "Positive GridOS identifier", "schema": { "type": "integer", "minimum": 1 } }
+    },
+    "schemas": {
+      "Race": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "championshipId", "name", "track", "startsAt", "ended"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "example": 7 },
+          "championshipId": { "type": "integer", "minimum": 1, "example": 42 },
+          "name": { "type": "string", "nullable": true, "example": "Spa" },
+          "track": { "type": "string", "nullable": true, "example": "Spa" },
+          "startsAt": { "type": "string", "format": "date-time", "nullable": true, "example": "2027-01-01T18:00:00.000Z" },
+          "ended": { "type": "boolean", "nullable": true, "example": false }
+        }
+      },
+      "Championship": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "game", "startDate", "endDate", "image", "url", "registrationOpen", "roundCount", "races"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 1, "example": 42 },
+          "name": { "type": "string", "example": "Midweek League" },
+          "game": { "type": "string", "nullable": true, "example": "Assetto Corsa Competizione" },
+          "startDate": { "type": "string", "format": "date-time", "nullable": true, "example": "2027-01-01T18:00:00.000Z" },
+          "endDate": { "type": "string", "format": "date-time", "nullable": true, "example": null },
+          "image": { "type": "string", "nullable": true, "example": null },
+          "url": { "type": "string", "nullable": true, "example": "https://www.thesimgrid.com/championships/42" },
+          "registrationOpen": { "type": "boolean", "nullable": true, "example": true },
+          "roundCount": { "type": "integer", "nullable": true, "minimum": 0, "example": 1 },
+          "races": { "type": "array", "items": { "$ref": "#/components/schemas/Race" } }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "required": ["statusCode", "message"],
+        "properties": {
+          "statusCode": { "type": "integer" },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "NotFound": { "description": "Unknown or invalid identifier", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" }, "example": { "statusCode": 404, "message": "Item not found" } } } },
+      "RateLimited": { "description": "More than 60 requests per client IP in one minute", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" }, "example": { "statusCode": 429, "message": "Request limit exceeded" } } } },
+      "Unavailable": { "description": "No successful GridOS snapshot yet", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" }, "example": { "statusCode": 503, "message": "Championship information is temporarily unavailable" } } } }
+    }
+  }
+}
